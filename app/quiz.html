@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Preparation (AWS Cloud Practitioner)</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            height: 100vh;
+            margin: 0;
+            font-family: Arial, sans-serif;
+            padding-top: 20px;
+        }
+        #questionContainer {
+            text-align: left;
+            width: 75%;
+        }
+        .message {
+            margin-top: 20px;
+            font-weight: bold;
+            text-align: center;
+        }
+        .info-box {
+            background-color: #bff3f5;
+            border: 1px solid #ccc;
+            padding: 10px;
+            display: none;
+        }
+        .did-you-know {
+            background-color: #f0f0f0;
+            border: 1px solid #ccc;
+            padding: 10px;
+            margin-top: 10px;
+        }
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        li {
+            margin: 5px 0;
+        }
+        .button-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        #backButton {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+        }
+    </style>
+    <script>
+        function showInfo(message) {
+            let messageElement = document.getElementById('message');
+            messageElement.innerText = message;
+            messageElement.style.display = 'block';
+        }
+
+        function showQuizInfo(info) {
+            let infoBox = document.getElementById('infoBox');
+            infoBox.innerText = info;
+            infoBox.style.display = 'block';
+        }
+
+        function showDidYouKnow(facts) {
+            let didYouKnowContainer = document.getElementById('didYouKnowContainer');
+            didYouKnowContainer.innerHTML = ''; // Clear previous content
+            facts.forEach(fact => {
+                let div = document.createElement('div');
+                div.classList.add('did-you-know');
+                div.innerText = fact.replace(/%/g, '%'); // Ensure % is correctly displayed
+                didYouKnowContainer.appendChild(div);
+            });
+            didYouKnowContainer.style.display = 'block'; // Show the did_you_know section
+        }
+
+        function checkAnswer() {
+            let selectedOptions = document.querySelectorAll('input[name="options"]:checked');
+            let correctAnswers = JSON.parse(document.getElementById('correctAnswer').value);
+            let info = document.getElementById('quizInfo').value;
+            let didYouKnowJson = document.getElementById('didYouKnow').value;
+
+            try {
+                let didYouKnow = JSON.parse(didYouKnowJson);
+                if (selectedOptions.length > 0) {
+                    let userAnswers = Array.from(selectedOptions).map(option => option.value);
+                    let isCorrect = correctAnswers.every(answer => userAnswers.includes(answer)) && correctAnswers.length === userAnswers.length;
+                    if (isCorrect) {
+                        showInfo("Correct answer!");
+                        showQuizInfo(info);
+                        showDidYouKnow(didYouKnow);
+                    } else {
+                        showInfo("Incorrect answer!");
+                    }
+                } else {
+                    showInfo("Please select an answer.");
+                }
+            } catch (error) {
+                console.error('Error parsing did_you_know JSON:', error);
+            }
+        }
+
+        function requestNextQuestion() {
+            fetch('/next-question')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.Question !== "") {
+                        document.getElementById('questionText').innerText = data.Question;
+                        let optionsContainer = document.getElementById('optionsContainer');
+                        optionsContainer.innerHTML = '';
+                        data.Options.forEach(option => {
+                            let li = document.createElement('li');
+                            if (data.AnswerArray.length === 1) {
+                                li.innerHTML = `<input type="radio" name="options" value="${option}"> ${option}`;
+                            } else {
+                                li.innerHTML = `<input type="checkbox" name="options" value="${option}"> ${option}`;
+                            }
+                            optionsContainer.appendChild(li);
+                        });
+                        document.getElementById('correctAnswer').value = JSON.stringify(data.AnswerArray);
+                        document.getElementById('quizInfo').value = data.Info;
+                        document.getElementById('didYouKnow').value = JSON.stringify(data.DidYouKnow); // Set did_you_know JSON
+                        document.getElementById('message').style.display = 'none';
+                        document.getElementById('infoBox').style.display = 'none';
+
+                        // Clear and hide did_you_know container on new question load
+                        let didYouKnowContainer = document.getElementById('didYouKnowContainer');
+                        didYouKnowContainer.innerHTML = '';
+                        didYouKnowContainer.style.display = 'none';
+                        document.getElementById('QuestionProgress').innerText = `${data.question_no} / ${data.question_total}`;
+                    } else {
+                        showInfo("No more questions!");
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching next question:', error);
+                });
+        }
+
+        // Trigger initial question load
+        requestNextQuestion();
+    </script>
+</head>
+<body>
+    <!-- Back button at the top -->
+    <button id="backButton" onclick="location.href='/'">Back to Exam Selection</button>
+
+    <div id="questionContainer">
+        <h1 style="text-align: center;">Exam Preparation (AWS Cloud Practitioner)</h1>
+        <div id="question">
+            <p id="questionText">{{ .Question }}</p>
+            <ul id="optionsContainer">
+                {{ range $index, $option := .Options }}
+                    {{ if eq (len $.AnswerArray) 1 }}
+                        <li>
+                            <input type="radio" name="options" value="{{ $option }}">{{ $option }}
+                        </li>
+                    {{ else }}
+                        <li>
+                            <input type="checkbox" name="options" value="{{ $option }}">{{ $option }}
+                        </li>
+                    {{ end }}
+                {{ end }}
+            </ul>
+            <input type="hidden" id="correctAnswer" value="">
+            <input type="hidden" id="quizInfo" value="{{ .Info }}">
+            <input type="hidden" id="didYouKnow" value="">
+            <div id="infoBox" class="info-box"></div>
+            <div id="didYouKnowContainer"></div>
+            <div class="button-container">
+                <button onclick="checkAnswer()">Submit Answer</button>
+                <button onclick="requestNextQuestion()">Next Question</button>
+            </div>
+            <p id="QuestionProgress">{{ .QuestionNo }} / {{ .QuestionTotal }}</p>
+        </div>
+    </div>
+    <div id="message" class="message" style="display: none;"></div>
+</body>
+</html>

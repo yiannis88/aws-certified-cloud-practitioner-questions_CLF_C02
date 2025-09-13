@@ -1,0 +1,11 @@
+
+services:
+  web:
+    build: .
+    image: aws-cloud-practicioner-golang-web:latest
+    ports:
+      - "45000:8080"
+    volumes:
+      - ./app:/app
+    environment:
+      - GIN_MODE=release

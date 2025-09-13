@@ -1,0 +1,31 @@
+name: Check Spelling in Config Files
+
+permissions:
+  contents: read
+
+on:
+  pull_request:
+    paths:
+      - "app/config/**/*.yaml"
+  workflow_dispatch:
+
+env:
+  CLICOLOR: 1
+
+jobs:
+  spelling:
+    name: Spell Check with Typos in Config Files
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Install typos
+        run: |
+          curl -SLO https://github.com/crate-ci/typos/releases/download/v1.36.2/typos-v1.36.2-x86_64-unknown-linux-musl.tar.gz
+          tar -xzf typos-v1.36.2-x86_64-unknown-linux-musl.tar.gz
+          mv typos /usr/local/bin/
+
+      - name: Run typos check
+        run: typos app/config/

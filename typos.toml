@@ -1,0 +1,26 @@
+[default]
+
+[default.extend-words]
+API = "API"
+AWS = "AWS"
+EC2 = "EC2"
+UUID = "UUID"
+HTTP = "HTTP"
+CLI = "CLI"
+S3Bucket = "S3Bucket"
+ID = "ID"
+VPN = "VPN"
+DB = "DB"
+DaaS = "DaaS"
+Daa = "Daa"
+BaaS = "BaaS"
+HaaS = "HaaS"
+Haa = "Haa"
+Maas = "MaaS"
+Maa = "Maa"
+IaaS = "IaaS"
+Iaa = "Iaa"
+PaaS = "PaaS"
+Paa = "Paa"
+CAF = "CAF"
+

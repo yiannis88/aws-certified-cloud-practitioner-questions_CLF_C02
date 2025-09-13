@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to AWS Cloud Practitioner Testing</title>
+</head>
+<body>
+    <h1>Welcome to AWS Cloud Practitioner Testing</h1>
+    <p>Select the exam:</p>
+    <select id="exam-select">
+        <!-- Options will be dynamically populated -->
+    </select>
+
+    <button onclick="startQuiz()">Start Quiz</button>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            $.get("/get-files", function(data) {
+                console.log("Received response from /get-files:", data);
+                var fileNames = data.split("\n");
+                var select = $("#exam-select");
+                fileNames.forEach(function(fileName) {
+                    if (fileName.trim() !== ""){
+                        select.append($("<option>").val(fileName).text(fileName));
+                    }
+                });
+            });
+        });
+
+        function startQuiz() {
+            var selectedFile = $("#exam-select").val();
+            if (selectedFile) {
+                console.log("Selected exam file:", selectedFile);
+                window.location.href = "/quiz?file=" + encodeURIComponent(selectedFile);
+            } else {
+                alert("Please select an exam to start.");
+            }
+        }
+    </script>
+</body>
+</html>
